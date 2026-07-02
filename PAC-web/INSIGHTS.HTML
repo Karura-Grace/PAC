@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PAC Africa</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --accent: #eb5733;
+  --accent-dark: #c8401f;
+  --dark: #131313;
+  --muted: #6b6b6b;
+  --text: #131313;
+  --border: rgba(19,19,19,0.08);
+}
+body { background: var(--bg); color: var(--text); font-family: Inter, Arial, sans-serif; line-height: 1.6; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100; background: #131313;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 52px; height: 64px; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.nav-logo { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.08em; color: #fff; text-decoration: none; text-transform: uppercase; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { font-size: 12px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(255,255,255,0.65); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: #fff; }
+.nav-links a.active { color: var(--accent); }
+
+/* HERO */
+header { padding: 56px 52px; background: var(--surface); border-bottom: 1px solid var(--border); }
+h1 { font-family: "Barlow Condensed", sans-serif; font-size: 54px; text-transform: uppercase; }
+.sub { margin-top: 10px; color: var(--muted); max-width: 600px; }
+
+/* ── BODY LAYOUT: sidebar + content ── */
+.page-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 60vh;
+  align-items: start;
+}
+
+/* ── SIDEBAR FILTERS ── */
+.sidebar {
+  padding: 36px 28px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.sidebar-section { margin-bottom: 28px; }
+
+.sidebar-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.filter-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: Inter, sans-serif;
+  border-radius: 3px;
+  transition: color 0.2s, background 0.2s;
+  margin-bottom: 2px;
+  position: relative;
+}
+
+.filter-btn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: height 0.2s ease;
+}
+
+.filter-btn:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.filter-btn.active {
+  color: var(--accent);
+  background: rgba(235,87,51,0.06);
+  font-weight: 600;
+}
+
+.filter-btn.active::before {
+  height: 60%;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* RESULT COUNT */
+.result-count {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 20px 28px 0;
+  letter-spacing: 0.04em;
+}
+
+/* ── CARD GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── CARD WITH ANIMATED SWEEP ── */
+.card {
+  background: var(--surface);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+  /* ensure text stays on top */
+  isolation: isolate;
+}
+
+/* The sweeping fill — slides in from bottom-left corner */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  transform: translateX(-101%) translateY(101%);
+  transition: transform 0.42s cubic-bezier(0.77, 0, 0.18, 1);
+  z-index: 0;
+}
+
+.card:hover::before {
+  transform: translateX(0%) translateY(0%);
+}
+
+/* All card children sit above the sweep */
+.card > * { position: relative; z-index: 1; }
+
+/* Text colour transitions on hover */
+.card .tag {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--accent);
+  transition: color 0.3s;
+}
+
+.card .title {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 20px; text-transform: uppercase;
+  color: var(--text);
+  transition: color 0.3s;
+}
+
+.card .desc {
+  color: var(--muted); font-size: 13px;
+  transition: color 0.3s;
+}
+
+.card .meta {
+  margin-top: auto; padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--muted);
+  display: flex; justify-content: space-between;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+/* Hover state — invert everything for legibility */
+.card:hover .tag   { color: #ff8a70; }
+.card:hover .title { color: #ffffff; }
+.card:hover .desc  { color: rgba(255,255,255,0.65); }
+.card:hover .meta  { color: rgba(255,255,255,0.45); border-color: rgba(255,255,255,0.1); }
+
+/* Arrow that appears on hover */
+.card-arrow {
+  position: absolute;
+  bottom: 24px; right: 24px;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition: opacity 0.3s 0.1s, transform 0.3s 0.1s;
+  color: #fff;
+  font-size: 18px;
+}
+.card:hover .card-arrow { opacity: 1; transform: translate(0, 0); }
+
+/* Empty state */
+.empty-state {
+  display: none; grid-column: 1 / -1;
+  padding: 64px 28px; text-align: center;
+  color: var(--muted); font-size: 13px; background: var(--surface);
+}
+
+/* FOOTER */
+footer { background: var(--dark); padding: 80px 80px 40px; color: rgba(255,255,255,0.5); }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+.footer-brand p { font-size: 13px; line-height: 1.7; margin: 20px 0 28px; color: rgba(255,255,255,0.4); max-width: 260px; }
+.footer-social { display: flex; gap: 10px; }
+.social-btn { width: 36px; height: 36px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.4); text-decoration: none; font-size: 14px; transition: background 0.2s, color 0.2s; }
+.social-btn:hover { background: var(--accent); color: #fff; }
+.footer-col h4 { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 20px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul li a { font-size: 13.5px; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; line-height: 1.4; }
+.footer-col ul li a:hover { color: #fff; }
+.footer-contact-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 12px; line-height: 1.4; }
+.footer-contact-item .icon { flex-shrink: 0; margin-top: 1px; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.25); }
+.footer-bottom-links { display: flex; gap: 20px; }
+.footer-bottom-links a { color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
+.footer-bottom-links a:hover { color: rgba(255,255,255,0.5); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav, header { padding: 20px; }
+  .page-body { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--border); }
+  .sidebar-section { margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sidebar-label, .sidebar-divider { display: none; }
+  .filter-btn { display: inline-block; width: auto; border: 1px solid var(--border); padding: 6px 12px; }
+  .filter-btn::before { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  h1 { font-size: 36px; }
+  footer { padding: 48px 20px 32px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="pac-website.html" class="nav-logo">
+  <svg height="36" viewBox="0 0 346.3 140.96" xmlns="http://www.w3.org/2000/svg">
+    <defs><style>.n1{fill:#EB5733}.n2{fill:#ffffff}.n3{fill:#fff}</style></defs>
+    <!-- paste the rest of the SVG paths unchanged -->
+  </svg>
+</a>
+  <ul class="nav-links">
+    <li><a href="HOME.HTML">Home</a></li>
+    <li><a href="ABOUT.HTML">About </a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="INSIGHTS.HTML" class="active">Insights</a></li>
+    <li><a href="CAREER .HTML">Careers</a></li>
+    <li><a href="CONTACT.HTML">Contact Us</a></li>
+  </ul>
+</nav>
+
+<header>
+  <h1>Insights</h1>
+  <p class="sub">Research, case studies and thinking from PAC Africa.</p>
+</header>
+
+<div class="page-body">
+
+  <!-- SIDEBAR FILTERS -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Show</span>
+      <button class="filter-btn active" data-filter="all">All</button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Content</span>
+      <button class="filter-btn" data-filter="article">Articles</button>
+      <button class="filter-btn" data-filter="casestudy">Case Studies</button>
+      <button class="filter-btn" data-filter="research">Research</button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Publications</span>
+      <button class="filter-btn" data-filter="policybrief">Policy Briefs</button>
+      <button class="filter-btn" data-filter="sectorreport">Sector Reports</button>
+      <button class="filter-btn" data-filter="pressrelease">Press Releases</button>
+      <button class="filter-btn" data-filter="interview">Interviews</button>
+      <button class="filter-btn" data-filter="ceoagenda">CEO Agenda</button>
+      <button class="filter-btn" data-filter="newsletter">Newsletters</button>
+    </div>
+
+  </aside>
+
+  <!-- CONTENT AREA -->
+  <div>
+    <p class="result-count" id="resultCount">Showing all 16 insights</p>
+    <main class="grid" id="grid">
+
+      <a class="card" href="post.html?id=article-4d-framework" data-type="article">
+        <span class="tag">Article</span>
+        <div class="title">The 4D Framework</div>
+        <div class="desc">How PAC delivers consulting that actually sticks.</div>
+        <div class="meta"><span>June 2025</span><span>8 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=casestudy-nairobi-msme" data-type="casestudy">
+        <span class="tag">Case Study</span>
+        <div class="title">Scaling a Nairobi MSME</div>
+        <div class="desc">From startup to investment-ready transformation.</div>
+        <div class="meta"><span>May 2025</span><span>6 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=research-digital-transformation" data-type="research">
+        <span class="tag">Research</span>
+        <div class="title">Digital Transformation Index</div>
+        <div class="desc">200+ organizations assessed across East Africa.</div>
+        <div class="meta"><span>Apr 2025</span><span>12 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=article-change-year-two" data-type="article">
+        <span class="tag">Article</span>
+        <div class="title">Why Change Programs Fail</div>
+        <div class="desc">Year two is where transformation collapses.</div>
+        <div class="meta"><span>Mar 2025</span><span>7 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=policybrief-data-governance" data-type="policybrief">
+        <span class="tag">Policy Brief</span>
+        <div class="title">Data Governance Across African Borders</div>
+        <div class="desc">Regulatory fragmentation and what it means for pan-African digital trade.</div>
+        <div class="meta"><span>June 2025</span><span>5 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=policybrief-msme-finance" data-type="policybrief">
+        <span class="tag">Policy Brief</span>
+        <div class="title">Closing the MSME Finance Gap</div>
+        <div class="desc">Policy recommendations for improved access to capital in East Africa.</div>
+        <div class="meta"><span>Apr 2025</span><span>4 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=sectorreport-agritech" data-type="sectorreport">
+        <span class="tag">Sector Report</span>
+        <div class="title">AgriTech in East Africa 2025</div>
+        <div class="desc">Market sizing, key players, and investment outlook across Kenya, Uganda and Tanzania.</div>
+        <div class="meta"><span>May 2025</span><span>18 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=sectorreport-fintech" data-type="sectorreport">
+        <span class="tag">Sector Report</span>
+        <div class="title">FinTech State of Play</div>
+        <div class="desc">From mobile money to embedded finance — where the continent is heading.</div>
+        <div class="meta"><span>Mar 2025</span><span>15 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=pr-pac-launch-ghana" data-type="pressrelease">
+        <span class="tag">Press Release</span>
+        <div class="title">PAC Africa Expands into Ghana</div>
+        <div class="desc">New Accra office marks PAC's entry into West Africa's largest economy.</div>
+        <div class="meta"><span>June 2025</span><span>2 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=pr-ifc-partnership" data-type="pressrelease">
+        <span class="tag">Press Release</span>
+        <div class="title">Strategic Partnership with IFC</div>
+        <div class="desc">PAC Africa and IFC announce a three-year advisory collaboration on SME development.</div>
+        <div class="meta"><span>Jan 2025</span><span>2 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=interview-ceo-digital-future" data-type="interview">
+        <span class="tag">Interview</span>
+        <div class="title">"Digital Must Serve the Informal Sector"</div>
+        <div class="desc">PAC's Managing Director on why Africa's digital future depends on jua kali economies.</div>
+        <div class="meta"><span>May 2025</span><span>10 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=interview-cfo-governance" data-type="interview">
+        <span class="tag">Interview</span>
+        <div class="title">Building CFOs for a New Era</div>
+        <div class="desc">A conversation on financial governance, ESG reporting, and talent in African boardrooms.</div>
+        <div class="meta"><span>Feb 2025</span><span>9 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=ceoagenda-q3-2025" data-type="ceoagenda">
+        <span class="tag">CEO Agenda</span>
+        <div class="title">Q3 2025 CEO Priorities</div>
+        <div class="desc">The five strategic bets African CEOs are making in the second half of 2025.</div>
+        <div class="meta"><span>June 2025</span><span>6 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=ceoagenda-talent-wars" data-type="ceoagenda">
+        <span class="tag">CEO Agenda</span>
+        <div class="title">The Talent War Is Here</div>
+        <div class="desc">Retention, remote work, and retraining — how top executives are responding.</div>
+        <div class="meta"><span>Apr 2025</span><span>7 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=newsletter-may-2025" data-type="newsletter">
+        <span class="tag">Newsletter</span>
+        <div class="title">PAC Pulse — May 2025</div>
+        <div class="desc">Monthly roundup: market moves, regulatory updates, and PAC team news.</div>
+        <div class="meta"><span>May 2025</span><span>4 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a class="card" href="post.html?id=newsletter-apr-2025" data-type="newsletter">
+        <span class="tag">Newsletter</span>
+        <div class="title">PAC Pulse — April 2025</div>
+        <div class="desc">East Africa in focus: infrastructure deals, election impacts, and new opportunities.</div>
+        <div class="meta"><span>Apr 2025</span><span>4 min</span></div>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <div class="empty-state" id="emptyState">No insights found for this filter.</div>
+
+    </main>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo"><svg viewBox="0 0 346.3 140.96" xmlns="http://www.w3.org/2000/svg"><g><path fill="#EB5733" d="M57.94,23.27c0,4.15-3.79,7.51-8.47,7.51s-8.47-3.36-8.47-7.51,3.79-7.51,8.47-7.51,8.47,3.36,8.47,7.51Z"/><path fill="#EB5733" d="M101.32,10.24l-39.52,36.82h-.62c-2.19-1.71-4.92-2.72-7.91-2.72s-5.73,1.01-7.91,2.72h-.57l-10.1-10.17h12.3l4.91,4.84,36.6-31.49h12.84Z"/><path fill="#fff" d="M72.58,80.88l-12.93.34-7.1-5.05-36.32,31.22H2.83l42.1-39.73h.49c2.17,1.67,4.9,2.67,7.85,2.67,2.28,0,4.41-.59,6.27-1.63l13.05,12.18Z"/><path fill="#fff" d="M108.41,90.3l-.16,11.87-44.15-37.72c1.33-2.04,2.11-4.48,2.11-7.11,0-2.01-.46-3.92-1.27-5.62l14.27-11.73.23,11.47-5.78,6.24,34.75,32.6Z"/><path fill="#fff" d="M43.05,65.31l-13.64,11.31-.28-11.48,5.75-6.25L0,26.41l.11-11.87,42.24,35.81c-1.29,2.02-2.03,4.42-2.03,6.99,0,3.01,1.02,5.77,2.72,7.97Z"/></g><g><path fill="#EB5733" d="M154.81,10.95c-.15-.01-.3-.01-.45-.01-.44,0-.87.01-1.3.02-6.93.24-13.34,2.38-18.67,5.89-1.28.84-2.49,1.76-3.64,2.75-.2.17-.41.36-.61.54-1.57,1.43-3,2.98-4.27,4.66-4.09,5.4-6.49,12.02-6.49,19.17s2.4,13.92,6.49,19.53c1.48,2.03,3.18,3.9,5.07,5.58,4.54,4.05,10.16,6.98,16.39,8.25,2.27.47,4.62.72,7.03.72,19.32,0,34.98-15.84,34.98-34.08s-15.42-32.8-34.53-33.02ZM152.78,28.94c5.71,1.53,9.91,6.75,9.91,12.94,0,3.72-1.52,7.09-3.96,9.53-2.31,2.31-5.44,3.79-8.92,3.94-.2.02-.4.02-.61.02h-11.44s-.02-.02-.02-.03v-26.55c.11-.1.23-.21.35-.31h11.2c.7,0,1.39.05,2.06.16.49.07.96.17,1.43.3Z"/><path fill="#EB5733" d="M154.81,10.95l-.67,5.91-.34,3.02-1.02,9.06c-.47-.13-.94-.23-1.43-.3-.67-.11-1.36-.16-2.06-.16h-11.2c-.12.1-.24.21-.35.31v26.55s.01.03.02.03h11.44c.21,0,.41,0,.61-.02l-1.24,10.98-.31,2.75-.93,8.25v22.46h-30.52V11.24l36.25-.28h1.75Z"/><path fill="#EB5733" d="M234.26,13.68h-22.3l-34.25,86.11h29.59l1.62-8.42h27.16l2.64,8.42h29.99L234.26,13.68ZM211.31,74.91l5.52-13.84,5.52-13.83,5.53,13.83,5.52,13.84h-22.09Z"/><path fill="#fff" d="M224.05,20.92h-4.37l-26.22,71.74h3.64l2.5-6.87,45.56.13,2.56,6.74h3.66l-27.33-71.74ZM200.83,82.42l21.02-57.78,22.02,57.9-43.04-.12Z"/><path fill="#EB5733" d="M343.03,25.44c-6.33-6.38-14.53-10.84-23.54-12.83-9.02-1.98-18.46-1.4-27.12,1.68-8.67,3.08-16.17,8.52-21.56,15.63-5.39,7.11-8.43,15.57-8.73,24.3-.3,8.74,2.15,17.37,7.04,24.79,4.89,7.42,12.01,13.31,20.44,16.92,8.44,3.61,17.82,4.77,26.95,3.34,9.14-1.43,17.62-5.38,24.38-11.36l-17.45-17.59c-3.07,2.72-6.93,4.52-11.09,5.17-4.16.65-8.42.12-12.26-1.52-3.84-1.64-7.07-4.32-9.3-7.7-2.22-3.38-3.34-7.3-3.2-11.28.14-3.97,1.52-7.82,3.97-11.05s5.87-5.71,9.81-7.11c3.94-1.4,8.23-1.67,12.34-.77,4.1.9,7.83,2.93,10.71,5.83l18.63-16.48Z"/><path fill="#fff" d="M270.85,53.56c1.12-22.16,17.18-35.45,40.43-34.27,10.52.53,18.34,4.98,22.83,9.48l-2.88,2.2c-4.76-4.72-11.52-8.06-20.1-8.49-21.03-1.06-34.54,11.08-35.56,31.31s11.18,34.1,31.66,35.13c9.69.49,17.03-2.13,24.25-7.75l2.66,2.27c-7.23,5.83-15.45,9.26-27.35,8.66-22.41-1.13-37.04-16.39-35.93-38.55Z"/><path fill="#fff" d="M154.14,16.86c-.14-.01-.29-.01-.43-.01h-27.8s-.04,0-.04.02v79.75h4.85v-27.54h22.85c12.93,0,23.41-10.49,23.41-23.43v-5.53c0-12.72-10.19-23.04-22.84-23.26ZM166.62,59.45c-4.23,4.25-10.09,6.88-16.56,6.88h-19.88s-.04-.02-.04-.04V19.64s.02-.04.04-.04h20.04c1.22,0,2.41.09,3.58.28,11.15,1.71,19.7,11.37,19.7,23.01,0,6.46-2.63,12.33-6.88,16.56Z"/></g></svg></div>
+      <p>Advisory with real-world impact. PAC is a pan-African consulting and advisory firm delivering integrated expertise across business, digital, development, and human capital.</p>
+      <div class="footer-social"><a href="#" class="social-btn">in</a><a href="#" class="social-btn">𝕏</a><a href="#" class="social-btn">ig</a><a href="#" class="social-btn">▶</a></div>
+    </div>
+    <div class="footer-col"><h4>Services</h4><ul><li><a href="#">Digital Consulting</a></li><li><a href="#">Development Consulting</a></li><li><a href="#">Business Consulting</a></li><li><a href="#">HR Consulting</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About PAC</a></li><li><a href="#">Our Team</a></li><li><a href="#">Insights Hub</a></li><li><a href="#">Careers</a></li></ul></div>
+    <div class="footer-col"><h4>Contact</h4>
+      <div class="footer-contact-item"><span class="icon">📍</span><span>Westlands, Nairobi, Kenya</span></div>
+      <div class="footer-contact-item"><span class="icon">📞</span><span>+254 700 000 000</span></div>
+      <div class="footer-contact-item"><span class="icon">✉️</span><span>info@pacconsulting.co.ke</span></div>
+      <div style="margin-top:20px;"><a href="#" style="display:inline-block;background:#eb5733;color:#fff;text-decoration:none;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;padding:10px 18px;">Book a Consultation</a></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Priority Activator Consulting. All rights reserved.</span>
+    <div class="footer-bottom-links"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Cookie Policy</a></div>
+  </div>
+</footer>
+
+<script>
+const buttons = document.querySelectorAll(".filter-btn");
+const cards = document.querySelectorAll(".card");
+const emptyState = document.getElementById("emptyState");
+const resultCount = document.getElementById("resultCount");
+const total = cards.length;
+
+buttons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    buttons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const filter = btn.dataset.filter;
+    let visible = 0;
+
+    cards.forEach(card => {
+      const show = filter === "all" || card.dataset.type === filter;
+      card.style.display = show ? "flex" : "none";
+      if (show) visible++;
+    });
+
+    emptyState.style.display = visible === 0 ? "block" : "none";
+
+    const label = btn.textContent.trim();
+    resultCount.textContent = filter === "all"
+      ? `Showing all ${total} insights`
+      : `Showing ${visible} insight${visible !== 1 ? 's' : ''} — ${label}`;
+  });
+});
+</script>
+
+</body>
+</html>
